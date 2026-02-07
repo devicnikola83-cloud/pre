@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KR1PTX | SYSTEM LOADING...</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* --- CORE VARIABLES --- */
+      :root {
+        --primary: #ff4500; /* Neon Orange */
+        --accent: #00f7ff; /* Cyan */
+        --bg-dark: #050505; /* Deep Black */
+        --surface: rgba(20, 20, 20, 0.6);
+        --glass: rgba(255, 255, 255, 0.03);
+        --border: rgba(255, 255, 255, 0.1);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background-color: var(--bg-dark);
+        color: #ffffff;
+        font-family: "Inter", sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      /* --- BACKGROUND MESH --- */
+      body::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+            circle at 50% 0%,
+            rgba(255, 69, 0, 0.15),
+            transparent 40%
+          ),
+          linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 1));
+        z-index: -2;
+      }
+
+      /* Moving Grid Floor */
+      .grid-bg {
+        position: absolute;
+        width: 200%;
+        height: 100vh;
+        bottom: -50%;
+        left: -50%;
+        background-image: linear-gradient(
+            rgba(255, 255, 255, 0.03) 1px,
+            transparent 1px
+          ),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+        transform: perspective(500px) rotateX(60deg);
+        z-index: -1;
+        pointer-events: none;
+        mask-image: linear-gradient(to bottom, transparent, black);
+        -webkit-mask-image: linear-gradient(to bottom, transparent, black);
+      }
+
+      .container {
+        z-index: 10;
+        max-width: 1100px;
+        width: 100%;
+        padding: 60px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      /* --- LOGO SECTION --- */
+      .logo-wrapper {
+        margin-bottom: 20px;
+        position: relative;
+      }
+
+      .hero-logo {
+        width: 120px;
+        height: 120px;
+        border-radius: 20%;
+        object-fit: cover;
+        border: 2px solid var(--primary);
+        box-shadow: 0 0 30px rgba(255, 69, 0, 0.4);
+        animation: breathe 4s infinite ease-in-out;
+      }
+
+      @keyframes breathe {
+        0%,
+        100% {
+          box-shadow: 0 0 30px rgba(255, 69, 0, 0.4);
+          transform: scale(1);
+        }
+        50% {
+          box-shadow: 0 0 50px rgba(255, 69, 0, 0.6);
+          transform: scale(1.02);
+        }
+      }
+
+      /* --- TYPOGRAPHY --- */
+      h1 {
+        font-family: "Orbitron", sans-serif;
+        font-size: 4rem;
+        font-weight: 900;
+        letter-spacing: 8px;
+        text-transform: uppercase;
+        background: linear-gradient(to bottom, #fff, #aaa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 10px;
+        text-align: center;
+      }
+
+      .subtitle {
+        font-size: 1.1rem;
+        color: #888;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 50px;
+        text-align: center;
+        font-weight: 400;
+      }
+
+      .highlight {
+        color: var(--primary);
+        font-weight: 600;
+      }
+
+      /* --- TIMER HUD --- */
+      .timer-hud {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+        background: rgba(10, 10, 10, 0.8);
+        border: 1px solid var(--border);
+        border-bottom: 2px solid var(--primary);
+        padding: 20px 40px;
+        border-radius: 12px;
+        backdrop-filter: blur(10px);
+        margin-bottom: 60px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        position: relative;
+      }
+
+      .timer-hud::before {
+        content: "LAUNCH SEQUENCE";
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--bg-dark);
+        padding: 0 10px;
+        font-size: 0.7rem;
+        color: var(--primary);
+        font-family: "Orbitron";
+        letter-spacing: 2px;
+      }
+
+      .time-block {
+        text-align: center;
+        min-width: 70px;
+      }
+      .time-number {
+        font-family: "Orbitron", sans-serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      .time-label {
+        font-size: 0.75rem;
+        color: #666;
+        margin-top: 5px;
+        font-weight: 600;
+        letter-spacing: 1px;
+      }
+      .separator {
+        font-family: "Orbitron";
+        font-size: 2rem;
+        color: var(--border);
+        margin-top: -15px;
+      }
+
+      /* --- EMAIL INPUT FORM --- */
+      .form-container {
+        width: 100%;
+        max-width: 500px;
+        margin-bottom: 70px;
+        position: relative;
+      }
+
+      .input-wrapper {
+        display: flex;
+        width: 100%;
+        position: relative;
+      }
+
+      .email-input {
+        width: 100%;
+        background: var(--glass);
+        border: 1px solid var(--border);
+        padding: 18px 25px;
+        color: #fff;
+        font-family: "Inter";
+        font-size: 1rem;
+        border-radius: 8px;
+        transition: 0.3s;
+      }
+
+      .email-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 15px rgba(255, 69, 0, 0.2);
+      }
+
+      .join-btn {
+        position: absolute;
+        right: 5px;
+        top: 5px;
+        bottom: 5px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 0 25px;
+        font-family: "Orbitron";
+        font-weight: 700;
+        cursor: pointer;
+        border-radius: 6px;
+        transition: 0.3s;
+      }
+
+      .join-btn:hover {
+        background: #ff6026;
+        transform: scale(1.02);
+      }
+
+      .join-btn:disabled {
+        background: #555;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      /* SUCCESS MESSAGE */
+      #statusMessage {
+        display: none;
+        background: rgba(0, 247, 255, 0.1);
+        border: 1px solid var(--accent);
+        padding: 15px;
+        border-radius: 8px;
+        color: var(--accent);
+        text-align: center;
+        font-family: "Orbitron";
+        letter-spacing: 1px;
+        width: 100%;
+        animation: fadeIn 0.5s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* --- FEATURE GRID --- */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+        width: 100%;
+      }
+
+      .card {
+        background: linear-gradient(
+          145deg,
+          rgba(25, 25, 25, 0.6),
+          rgba(15, 15, 15, 0.8)
+        );
+        border: 1px solid var(--border);
+        padding: 35px 30px;
+        border-radius: 12px;
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        border-color: var(--primary);
+        box-shadow: 0 10px 40px -10px rgba(255, 69, 0, 0.2);
+      }
+
+      .card-icon {
+        width: 40px;
+        height: 40px;
+        stroke: var(--primary);
+        fill: none;
+        stroke-width: 1.5;
+        margin-bottom: 25px;
+        filter: drop-shadow(0 0 8px rgba(255, 69, 0, 0.4));
+      }
+
+      .card h3 {
+        font-family: "Orbitron";
+        font-size: 1.1rem;
+        margin-bottom: 12px;
+        color: #fff;
+      }
+
+      .card p {
+        font-size: 0.9rem;
+        color: #bbb;
+        line-height: 1.6;
+      }
+
+      /* Battle Card */
+      .card.battle .card-icon {
+        stroke: var(--accent);
+        filter: drop-shadow(0 0 8px rgba(0, 247, 255, 0.4));
+      }
+      .card.battle:hover {
+        border-color: var(--accent);
+        box-shadow: 0 10px 40px -10px rgba(0, 247, 255, 0.2);
+      }
+
+      /* --- FOOTER --- */
+      footer {
+        margin-top: auto;
+        padding: 40px;
+        font-size: 0.7rem;
+        color: #444;
+        letter-spacing: 1px;
+        width: 100%;
+        text-align: center;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      /* --- MOBILE --- */
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 2.5rem;
+          letter-spacing: 4px;
+        }
+        .timer-hud {
+          gap: 10px;
+          padding: 15px 20px;
+          width: 100%;
+        }
+        .time-number {
+          font-size: 1.5rem;
+        }
+        .time-block {
+          min-width: auto;
+        }
+        .separator {
+          font-size: 1.5rem;
+          margin-top: -8px;
+        }
+        .join-btn {
+          position: relative;
+          width: 100%;
+          margin-top: 10px;
+          padding: 15px;
+          right: auto;
+          top: auto;
+        }
+        .input-wrapper {
+          flex-direction: column;
+          background: none;
+          border: none;
+          padding: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid-bg"></div>
+
+    <div class="container">
+      <div class="logo-wrapper">
+        <img
+          src="https://i.ibb.co/BKf6nnQV/Icon.jpg"
+          alt="Kr1ptx Logo"
+          class="hero-logo"
+        />
+      </div>
+
+      <h1>KR1PTX</h1>
+      <p class="subtitle">
+        Trading is Business. <span class="highlight">Not Gambling.</span>
+      </p>
+
+      <div class="timer-hud">
+        <div class="time-block">
+          <div class="time-number" id="days">00</div>
+          <div class="time-label">TAGE</div>
+        </div>
+        <div class="separator">:</div>
+        <div class="time-block">
+          <div class="time-number" id="hours">00</div>
+          <div class="time-label">STD</div>
+        </div>
+        <div class="separator">:</div>
+        <div class="time-block">
+          <div class="time-number" id="minutes">00</div>
+          <div class="time-label">MIN</div>
+        </div>
+        <div class="separator">:</div>
+        <div class="time-block">
+          <div class="time-number" id="seconds">00</div>
+          <div class="time-label">SEK</div>
+        </div>
+      </div>
+
+      <div class="form-container">
+        <form id="waitlistForm" class="input-wrapper">
+          <input
+            type="email"
+            name="email"
+            class="email-input"
+            placeholder="Deine E-Mail für Early Access..."
+            required
+          />
+          <button type="submit" class="join-btn" id="submitBtn">
+            JOIN WAITLIST
+          </button>
+        </form>
+
+        <div id="statusMessage">
+          ✅ SYSTEM ZUGRIFF BESTÄTIGT. CHECK DEINE MAILS.
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <svg class="card-icon" viewBox="0 0 24 24">
+            <path
+              d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+            ></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+          <h3>AI KRYPTO & STOCK</h3>
+          <p>
+            Hybrid-Intelligenz. Unsere AI scannt Krypto- und Aktienmärkte nach
+            Mustern, die Menschen übersehen.
+          </p>
+        </div>
+
+        <div class="card">
+          <svg class="card-icon" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="6" x2="12" y2="12"></line>
+            <line x1="12" y1="12" x2="16" y2="14"></line>
+          </svg>
+          <h3>CARPE DIEM FOCUS</h3>
+          <p>
+            Tracke deinen Workflow. Mindset-Zitate und Zeitmanagement, um in den
+            ultimativen Flow-State zu kommen.
+          </p>
+        </div>
+
+        <div class="card battle">
+          <svg class="card-icon" viewBox="0 0 24 24">
+            <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"></polyline>
+            <line x1="13" y1="19" x2="19" y2="13"></line>
+            <line x1="16" y1="16" x2="20" y2="20"></line>
+            <line x1="19" y1="21" x2="21" y2="19"></line>
+          </svg>
+          <h3>PVP BATTLE MODE</h3>
+          <p>
+            5 Minuten, 1 Gegner. Wer macht mehr Rendite? Gewinne XP und steige
+            im Ranking auf.
+          </p>
+        </div>
+
+        <div class="card">
+          <svg class="card-icon" viewBox="0 0 24 24">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <h3>TRUE PROFIT TRACKER</h3>
+          <p>
+            Keine Illusionen. Automatische Berechnung von Gebühren, Spread und
+            USDT Zielen für echte Netto-Gewinne.
+          </p>
+        </div>
+
+        <div class="card">
+          <svg class="card-icon" viewBox="0 0 24 24">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <h3>ORACLE SYSTEM</h3>
+          <p>
+            Tägliche Preisvorhersagen für BTC, ETH & SOL. Teste deine
+            Analyse-Skills ohne Risiko.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>SYSTEM INITIALIZATION: 01.05.2026 // © KR1PTX INC.</p>
+    </footer>
+
+    <script>
+      // 1. TIMER LOGIC (ZIEL: 1. MAI 2026)
+      const targetDate = new Date("May 1, 2026 00:00:00").getTime();
+
+      function updateTimer() {
+        const now = new Date().getTime();
+        const distance = targetDate - now;
+
+        if (distance < 0) {
+          document.querySelector(".timer-hud").innerHTML =
+            "<div class='time-number' style='color:var(--accent); font-size:2rem;'>SYSTEM ONLINE</div>";
+          return;
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor(
+          (distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
+        );
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        document.getElementById("days").innerText =
+          days < 10 ? "0" + days : days;
+        document.getElementById("hours").innerText =
+          hours < 10 ? "0" + hours : hours;
+        document.getElementById("minutes").innerText =
+          minutes < 10 ? "0" + minutes : minutes;
+        document.getElementById("seconds").innerText =
+          seconds < 10 ? "0" + seconds : seconds;
+      }
+
+      setInterval(updateTimer, 1000);
+      updateTimer();
+
+      // 2. GOOGLE SHEET CONNECTION (DEIN LINK IST HIER DRIN!)
+      const scriptURL =
+        "https://script.google.com/macros/s/AKfycbzQgReQQpDvoi9sfiWGmRApLE477Nbp8Z6sQBgChcusxwcPONNW7G4_6wT4Soukm5cf3Q/exec";
+
+      const form = document.getElementById("waitlistForm");
+      const btn = document.getElementById("submitBtn");
+      const msg = document.getElementById("statusMessage");
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        // Button ändern
+        btn.innerHTML = "SENDING...";
+        btn.disabled = true;
+
+        // Daten senden
+        fetch(scriptURL, { method: "POST", body: new FormData(form) })
+          .then((response) => {
+            // Bei Erfolg: Formular weg, Nachricht hin
+            form.style.display = "none";
+            msg.style.display = "block";
+            console.log("Success!", response);
+          })
+          .catch((error) => {
+            // Fehlerbehandlung
+            btn.innerHTML = "ERROR";
+            btn.style.background = "red";
+            console.error("Error!", error.message);
+          });
+      });
+    </script>
+  </body>
+</html>
